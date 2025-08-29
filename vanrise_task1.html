@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Devices Page</title>
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      padding: 30px;
+      background-color: #fff;
+      color: #000;
+      font-family: Arial, sans-serif;
+    }
+    h1 {
+      margin-bottom: 20px;
+      color: #e83e8c; /* pink title */
+    }
+    .btn-primary {
+      background-color: #e83e8c;
+      border: none;
+    }
+    .btn-primary:hover {
+      background-color: #c2185b;
+    }
+    .btn-success {
+      background-color: #000;
+      border: none;
+    }
+    .btn-success:hover {
+      background-color: #333;
+    }
+    .table thead {
+      background-color: #e83e8c;
+      color: white;
+    }
+    .table-striped tbody tr:nth-of-type(odd) {
+      background-color: #ffe6f0; /* light pink */
+    }
+    .table-striped tbody tr:nth-of-type(even) {
+      background-color: #fff; /* white */
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Devices Page</h1>
+    
+    <!-- Input + Buttons -->
+    <div class="row mb-3">
+      <div class="col-md-4">
+        <input type="text" id="deviceInput" class="form-control" placeholder="Enter device name">
+      </div>
+      <div class="col-md-2">
+        <button class="btn btn-primary w-100" onclick="addDevice()">Add</button>
+      </div>
+      <div class="col-md-3">
+        <input type="text" id="searchInput" class="form-control" placeholder="Search term">
+      </div>
+      <div class="col-md-2">
+        <select id="searchType" class="form-select">
+          <option value="name">By Name</option>
+          <option value="id">By ID</option>
+        </select>
+      </div>
+      <div class="col-md-1">
+        <button class="btn btn-success w-100" onclick="searchDevice()">Go</button>
+      </div>
+    </div>
+
+    <!-- Table -->
+    <table class="table table-bordered table-striped grid">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Name</th>
+        </tr>
+      </thead>
+      <tbody id="deviceTable">
+        <!-- Devices will appear here -->
+      </tbody>
+    </table>
+  </div>
+
+  <script>
+    let devices = [
+      {id: 1, name: "Laptop"},
+      {id: 2, name: "Printer"},
+      {id: 3, name: "Router"}
+    ];
+    let nextId = devices.length + 1;
+
+    // Function to display devices
+    function displayDevices(list) {
+      const table = document.getElementById("deviceTable");
+      table.innerHTML = "";
+      list.forEach(device => {
+        let row = `<tr><td>${device.id}</td><td>${device.name}</td></tr>`;
+        table.innerHTML += row;
+      });
+    }
+
+    // Add device
+    function addDevice() {
+      const input = document.getElementById("deviceInput");
+      const name = input.value.trim();
+      if(name) {
+        devices.push({id: nextId++, name});
+        displayDevices(devices);
+        input.value = "";
+      } else {
+        alert("Please enter a device name!");
+      }
+    }
+
+    // Search device
+    function searchDevice() {
+      const search = document.getElementById("searchInput").value.trim().toLowerCase();
+      const type = document.getElementById("searchType").value;
+      
+      if(search === "") {
+        displayDevices(devices); // Show all if empty
+      } else {
+        let filtered;
+        if (type === "name") {
+          filtered = devices.filter(d => d.name.toLowerCase().includes(search));
+        } else {
+          filtered = devices.filter(d => d.id.toString() === search);
+        }
+        displayDevices(filtered);
+      }
+    }
+
+    // Initial display
+    displayDevices(devices);
+  </script>
+</body>
+</html>
