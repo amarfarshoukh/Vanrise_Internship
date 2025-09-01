@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html ng-app="deviceApp">
+<head>
+  <meta charset="UTF-8">
+  <title>Devices Page - AngularJS</title>
+
+  <!-- Bootstrap CSS -->
+  <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.6/css/bootstrap.min.css">
+
+  <!-- AngularJS 1.4.8 -->
+  <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.4.8/angular.min.js"></script>
+  <!-- Angular Animate (needed for UI Bootstrap modals) -->
+  <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.4.8/angular-animate.min.js"></script>
+  <!-- UI Bootstrap 0.14.3 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/angular-ui-bootstrap/0.14.3/ui-bootstrap-tpls.min.js"></script>
+
+  <style>
+    body {
+      padding: 30px;
+      background-color: #fff;
+      color: #000;
+      font-family: Arial, sans-serif;
+    }
+    h1 {
+      margin-bottom: 20px;
+      color: #e83e8c;
+    }
+    .btn-pink {
+      background-color: #e83e8c;
+      color: white;
+    }
+    .btn-pink:hover {
+      background-color: #c2185b;
+    }
+    .btn-black {
+      background-color: #000;
+      color: white;
+    }
+    .btn-black:hover {
+      background-color: #333;
+    }
+    .table thead {
+      background-color: #e83e8c;
+      color: white;
+    }
+    .table-striped tbody tr:nth-of-type(odd) {
+      background-color: #ffe6f0;
+    }
+    .table-striped tbody tr:nth-of-type(even) {
+      background-color: #fff;
+    }
+  </style>
+</head>
+<body ng-controller="DeviceController as vm">
+
+  <div class="container">
+    <h1>Devices Page (AngularJS)</h1>
+
+    <!-- Search row -->
+    <div class="row mb-3">
+      <div class="col-md-4">
+        <input type="text" ng-model="vm.searchText" class="form-control" placeholder="Search term">
+      </div>
+      <div class="col-md-3">
+        <select ng-model="vm.searchType" class="form-control">
+          <option value="name">By Name</option>
+          <option value="id">By ID</option>
+        </select>
+      </div>
+      <div class="col-md-2">
+        <button class="btn btn-black btn-block" ng-click="vm.search()">Go</button>
+      </div>
+      <div class="col-md-3 text-right">
+        <button class="btn btn-pink" ng-click="vm.openModal()">Add Device</button>
+      </div>
+    </div>
+
+    <!-- Devices table -->
+    <table class="table table-bordered table-striped">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Name</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr ng-repeat="d in vm.filteredDevices">
+          <td>{{d.id}}</td>
+          <td>{{d.name}}</td>
+          <td>
+            <button class="btn btn-xs btn-info" ng-click="vm.openModal(d)">Edit</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- AngularJS App Script -->
+  <script>
+    angular.module('deviceApp', ['ui.bootstrap'])
+      .controller('DeviceController', function($uibModal) {
+        var vm = this;
+
+        // Initial devices
+        vm.devices = [
+          {id: 1, name: 'Laptop'},
+          {id: 2, name: 'Printer'},
+          {id: 3, name: 'Router'}
+        ];
+
+        vm.filteredDevices = angular.copy(vm.devices);
+        vm.nextId = vm.devices.length + 1;
+        vm.searchText = '';
+        vm.searchType = 'name';
+
+        // Search function
+        vm.search = function() {
+          var text = vm.searchText.toLowerCase().trim();
+          if (text === '') {
+            vm.filteredDevices = angular.copy(vm.devices);
+          } else if (vm.searchType === 'name') {
+            vm.filteredDevices = vm.devices.filter(function(d) {
+              return d.name.toLowerCase().indexOf(text) !== -1;
+            });
+          } else {
+            vm.filteredDevices = vm.devices.filter(function(d) {
+              return d.id.toString() === text;
+            });
+          }
+        };
+
+        // Open modal for Add or Edit
+        vm.openModal = function(device) {
+          var modalInstance = $uibModal.open({
+            templateUrl: 'deviceModal.html',
+            controller: 'ModalController',
+            controllerAs: 'modal',
+            resolve: {
+              device: function() {
+                return angular.copy(device);
+              }
+            }
+          });
+
+          modalInstance.result.then(function(result) {
+            if (result.isEdit) {
+              // Update existing device
+              var index = vm.devices.findIndex(function(d) { return d.id === result.device.id; });
+              if (index !== -1) {
+                vm.devices[index] = result.device;
+              }
+            } else {
+              // Add new device
+              result.device.id = vm.nextId++;
+              vm.devices.push(result.device);
+            }
+            vm.search(); // refresh list
+          });
+        };
+      })
+
+      // Modal Controller
+      .controller('ModalController', function($uibModalInstance, device) {
+        var modal = this;
+        modal.device = device || {};
+        modal.isEdit = !!device;
+
+        modal.save = function() {
+          $uibModalInstance.close({ device: modal.device, isEdit: modal.isEdit });
+        };
+
+        modal.cancel = function() {
+          $uibModalInstance.dismiss('cancel');
+        };
+      });
+  </script>
+
+  <!-- Modal template -->
+  <script type="text/ng-template" id="deviceModal.html">
+    <div class="modal-header">
+      <h3 class="modal-title">{{modal.isEdit ? 'Edit Device' : 'Add Device'}}</h3>
+    </div>
+    <div class="modal-body">
+      <form>
+        <div class="form-group">
+          <label>Device Name</label>
+          <input type="text" class="form-control" ng-model="modal.device.name" required>
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-pink" ng-click="modal.save()">Save</button>
+      <button class="btn btn-default" ng-click="modal.cancel()">Cancel</button>
+    </div>
+  </script>
+
+</body>
+</html>
