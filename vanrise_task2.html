@@ -9,9 +9,7 @@
 
   <!-- AngularJS 1.4.8 -->
   <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.4.8/angular.min.js"></script>
-  <!-- Angular Animate (needed for UI Bootstrap modals) -->
   <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.4.8/angular-animate.min.js"></script>
-  <!-- UI Bootstrap 0.14.3 -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/angular-ui-bootstrap/0.14.3/ui-bootstrap-tpls.min.js"></script>
 
   <style>
@@ -58,19 +56,13 @@
 
     <!-- Search row -->
     <div class="row mb-3">
-      <div class="col-md-4">
-        <input type="text" ng-model="vm.searchText" class="form-control" placeholder="Search term">
-      </div>
-      <div class="col-md-3">
-        <select ng-model="vm.searchType" class="form-control">
-          <option value="name">By Name</option>
-          <option value="id">By ID</option>
-        </select>
+      <div class="col-md-6">
+        <input type="text" ng-model="vm.searchText" class="form-control" placeholder="Search by name">
       </div>
       <div class="col-md-2">
         <button class="btn btn-black btn-block" ng-click="vm.search()">Go</button>
       </div>
-      <div class="col-md-3 text-right">
+      <div class="col-md-4 text-right">
         <button class="btn btn-pink" ng-click="vm.openModal()">Add Device</button>
       </div>
     </div>
@@ -112,20 +104,15 @@
         vm.filteredDevices = angular.copy(vm.devices);
         vm.nextId = vm.devices.length + 1;
         vm.searchText = '';
-        vm.searchType = 'name';
 
-        // Search function
+        // Search function (NAME ONLY)
         vm.search = function() {
           var text = vm.searchText.toLowerCase().trim();
           if (text === '') {
             vm.filteredDevices = angular.copy(vm.devices);
-          } else if (vm.searchType === 'name') {
-            vm.filteredDevices = vm.devices.filter(function(d) {
-              return d.name.toLowerCase().indexOf(text) !== -1;
-            });
           } else {
             vm.filteredDevices = vm.devices.filter(function(d) {
-              return d.id.toString() === text;
+              return d.name.toLowerCase().indexOf(text) !== -1;
             });
           }
         };
