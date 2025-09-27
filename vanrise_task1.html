@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Devices Page</title>
+  <!-- Bootstrap CSS framework -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    /* Page background and text color */
+    body {
+      padding: 30px;
+      background-color: #fff;
+      color: #000;
+      font-family: Arial, sans-serif;
+    }
+
+    /* Title color (pink) */
+    h1 {
+      margin-bottom: 20px;
+      color: #e83e8c; 
+    }
+
+    /* Add button (pink) */
+    .btn-primary {
+      background-color: #e83e8c;
+      border: none;
+    }
+    .btn-primary:hover {
+      background-color: #c2185b;
+    }
+
+    /* Search button (black) */
+    .btn-success {
+      background-color: #000;
+      border: none;
+    }
+    .btn-success:hover {
+      background-color: #333;
+    }
+
+    /* Table header style */
+    .table thead {
+      background-color: #e83e8c;
+      color: white;
+    }
+
+    /* Alternate row colors (pink & white) */
+    .table-striped tbody tr:nth-of-type(odd) {
+      background-color: #ffe6f0; 
+    }
+    .table-striped tbody tr:nth-of-type(even) {
+      background-color: #fff; 
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Devices Page</h1>
+    
+    <!-- Input fields + Buttons row -->
+    <div class="row mb-3">
+      <!-- Input for new device name -->
+      <div class="col-md-4">
+        <input type="text" id="deviceInput" class="form-control" placeholder="Enter device name">
+      </div>
+      <!-- Button to add new device -->
+      <div class="col-md-2">
+        <button class="btn btn-primary w-100" onclick="addDevice()">Add</button>
+      </div>
+      <!-- Input for search term -->
+      <div class="col-md-3">
+        <input type="text" id="searchInput" class="form-control" placeholder="Search term">
+      </div>
+      <!-- Dropdown to choose search type (ID or Name) -->
+      <div class="col-md-2">
+        <select id="searchType" class="form-select">
+          <option value="name">By Name</option>
+          <option value="id">By ID</option>
+        </select>
+      </div>
+      <!-- Button to trigger search -->
+      <div class="col-md-1">
+        <button class="btn btn-success w-100" onclick="searchDevice()">Go</button>
+      </div>
+    </div>
+
+    <!-- Table for displaying devices -->
+    <table class="table table-bordered table-striped grid">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Name</th>
+        </tr>
+      </thead>
+      <tbody id="deviceTable">
+        <!-- Devices will appear here dynamically -->
+      </tbody>
+    </table>
+  </div>
+
+  <script>
+    // Initial list of devices
+    let devices = [
+      {id: 1, name: "Laptop"},
+      {id: 2, name: "Printer"},
+      {id: 3, name: "Router"}
+    ];
+
+    // Next ID counter (auto-increments for new devices)
+    let nextId = devices.length + 1;
+
+    // Function to display devices in the table
+    function displayDevices(list) {
+      const table = document.getElementById("deviceTable"); // get table body
+      table.innerHTML = ""; // clear old rows
+      list.forEach(device => {
+        // Add a row for each device
+        let row = `<tr><td>${device.id}</td><td>${device.name}</td></tr>`;
+        table.innerHTML += row;
+      });
+    }
+
+    // Function to add a new device
+    function addDevice() {
+      const input = document.getElementById("deviceInput"); // get input box
+      const name = input.value.trim(); // read text & remove spaces
+      if(name) {
+        // Add new device with auto-incremented ID
+        devices.push({id: nextId++, name});
+        displayDevices(devices); // refresh table
+        input.value = ""; // clear input
+      } else {
+        alert("Please enter a device name!"); // validation
+      }
+    }
+
+    // Function to search devices
+    function searchDevice() {
+      const search = document.getElementById("searchInput").value.trim().toLowerCase(); // search text
+      const type = document.getElementById("searchType").value; // get search type (id/name)
+      
+      if(search === "") {
+        displayDevices(devices); // Show all if input is empty
+      } else {
+        let filtered;
+        if (type === "name") {
+          // Case-insensitive search by name
+          filtered = devices.filter(d => d.name.toLowerCase().includes(search));
+        } else {
+          // Exact match by ID
+          filtered = devices.filter(d => d.id.toString() === search);
+        }
+        displayDevices(filtered); // Show filtered result
+      }
+    }
+
+    // Show initial devices on page load
+    displayDevices(devices);
+  </script>
+</body>
+</html>
