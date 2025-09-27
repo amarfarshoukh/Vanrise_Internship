@@ -1,0 +1,15 @@
+﻿@{
+    ViewBag.Title = "Home";
+}
+
+<h1>Welcome to the Application</h1>
+
+<ul>
+    <li><a href="@Url.Action("Index", "Clients")">Clients</a></li>
+    <li><a href="@Url.Action("Index", "PhoneNumbers")">Phone Numbers</a></li>
+    <li><a href="@Url.Action("Index", "PhoneReservations")">Phone Reservations</a></li>
+
+    <!-- Reports -->
+    <li><a href="@Url.Action("DeviceManagementReport", "Reports")">Device Management Report</a></li>
+    <li><a href="@Url.Action("PhoneNumbersReport", "Reports")">Phone Numbers Report</a></li>
+</ul>

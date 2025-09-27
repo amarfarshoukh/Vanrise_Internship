@@ -1,0 +1,27 @@
+@model vanrise_internship.Models.PhoneReservation
+@{
+    ViewBag.Title = "Unreserve Phone Number";
+}
+
+<h2>Unreserve Phone Number</h2>
+
+@using (Html.BeginForm("Unreserve", "Clients", FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+
+    @* Strongly typed hidden field for clientId *@
+    <input type="hidden" name="clientId" value="@ViewBag.ClientId" />
+
+    <div class="form-group">
+        <label>Reserved Numbers</label>
+        @Html.DropDownList(
+            "phoneNumberId", // must match POST parameter name
+            ViewBag.Reservations as SelectList,
+            "-- Select Reserved Number --",
+            new { @class = "form-control" }
+        )
+    </div>
+
+    <button type="submit" class="btn btn-danger">Unreserve</button>
+    @Html.ActionLink("Back", "Index", null, new { @class = "btn btn-default" })
+}

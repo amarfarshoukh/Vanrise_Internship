@@ -1,0 +1,13 @@
+@model string
+
+@{
+    var selectedValue = Model ?? "";
+    var devices = new List<SelectListItem>
+{
+        new SelectListItem { Text = "iPhone", Value = "iPhone", Selected = selectedValue == "iPhone" },
+        new SelectListItem { Text = "Android", Value = "Android", Selected = selectedValue == "Android" },
+        new SelectListItem { Text = "Other", Value = "Other", Selected = selectedValue == "Other" }
+    };
+}
+
+@Html.DropDownList("deviceFilter", devices, "All Devices", new { @class = "form-control me-2" })

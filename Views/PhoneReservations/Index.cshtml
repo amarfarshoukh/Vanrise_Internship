@@ -1,0 +1,56 @@
+@model IEnumerable<vanrise_internship.Models.ViewModels.PhoneReservationViewModel>
+
+@{
+    ViewBag.Title = "Phone Reservations";
+}
+
+<h2>Phone Reservations</h2>
+
+<form method="get" class="form-inline" style="margin-bottom:20px;">
+
+    <select name="clientFilter" class="form-control" style="margin-right:5px;">
+        <option value="">All Clients</option>
+        @foreach (var client in Model.Select(m => new { m.ClientID, m.ClientName }).Distinct())
+        {
+            <option value="@client.ClientID" @(Request["clientFilter"] == client.ClientID.ToString() ? "selected" : "")>
+                @client.ClientName
+            </option>
+        }
+    </select>
+
+    <select name="phoneNumberFilter" class="form-control" style="margin-right:5px;">
+        <option value="">All Phone Numbers</option>
+        @foreach (var phone in Model.Select(m => new { m.PhoneNumberID, m.PhoneNumber }).Distinct())
+        {
+            <option value="@phone.PhoneNumberID" @(Request["phoneNumberFilter"] == phone.PhoneNumberID.ToString() ? "selected" : "")>
+                @phone.PhoneNumber
+            </option>
+        }
+    </select>
+
+    <button type="submit" class="btn btn-primary">Filter</button>
+</form>
+
+<table class="table table-striped table-bordered">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Client</th>
+            <th>Phone Number</th>
+            <th>Begin Date (RfD)</th>
+            <th>End Date (EED)</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var r in Model)
+        {
+            <tr>
+                <td>@r.ID</td>
+                <td>@r.ClientName</td>
+                <td>@r.PhoneNumber</td>
+                <td>@r.BED.ToString("yyyy-MM-dd")</td>
+                <td>@(r.EED.HasValue ? r.EED.Value.ToString("yyyy-MM-dd") : "-")</td>
+            </tr>
+        }
+    </tbody>
+</table>

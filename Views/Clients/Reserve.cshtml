@@ -1,0 +1,27 @@
+@{
+    ViewBag.Title = "Reserve Phone Number";
+}
+
+<h2>Reserve Phone Number</h2>
+
+@using (Html.BeginForm("Reserve", "Clients", FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+
+    <!-- Hidden field to keep the client ID -->
+    @Html.Hidden("clientId", (int)ViewBag.ClientId)
+
+
+    <div class="form-group">
+        <label>Phone Number</label>
+        @Html.DropDownList(
+            "phoneNumberId",
+            (SelectList)ViewBag.PhoneNumbers,
+            "-- Select Number --",
+            new { @class = "form-control" }
+        )
+    </div>
+
+    <button type="submit" class="btn btn-success">Reserve</button>
+    @Html.ActionLink("Back", "Index", null, new { @class = "btn btn-default" })
+}

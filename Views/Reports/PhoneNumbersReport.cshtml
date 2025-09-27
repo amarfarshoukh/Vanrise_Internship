@@ -1,0 +1,42 @@
+@model IEnumerable<vanrise_internship.Models.ViewModels.PhoneNumbersReportViewModel>
+
+<h2>Phone Numbers Report</h2>
+
+<form method="get" class="form-inline" style="margin-bottom:20px;">
+    <label style="margin-right:5px;">Device:</label>
+    @Html.DropDownList(
+        "deviceFilter",
+        (SelectList)ViewBag.Devices,
+        "All Devices",
+        new { @class = "form-control", style = "margin-right:10px;" }
+    )
+
+    <label style="margin-right:5px;">Status:</label>
+    <select name="statusFilter" class="form-control" style="margin-right:10px;">
+        <option value="">All</option>
+        <option value="Reserved">Reserved</option>
+        <option value="Unreserved">Unreserved</option>
+    </select>
+
+    <button type="submit" class="btn btn-primary">Filter</button>
+</form>
+
+<table class="table table-striped table-bordered">
+    <thead>
+        <tr>
+            <th>Device</th>
+            <th>Phone Numbers Status</th>
+            <th># of Phone Numbers</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Device</td>
+                <td>@item.Status</td>
+                <td>@item.NumberOfPhones</td>
+            </tr>
+        }
+    </tbody>
+</table>

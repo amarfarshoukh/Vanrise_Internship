@@ -1,0 +1,16 @@
+@model string
+@using vanrise_internship.Models
+
+@{
+    var selectedValue = Model ?? "";
+    var types = Enum.GetValues(typeof(CEEnum))
+                    .Cast<CEEnum>()
+                    .Select(e => new SelectListItem
+                    {
+                        Text = e.ToString(),
+                        Value = ((int)e).ToString(),
+                        Selected = (selectedValue == ((int)e).ToString())
+                    }).ToList();
+}
+
+@Html.DropDownList("typeFilter", types, "All Types", new { @class = "form-control me-2" })

@@ -1,0 +1,59 @@
+@model IEnumerable<vanrise_internship.Models.ViewModels.ClientViewModel>
+
+@{
+    ViewBag.Title = "Clients";
+}
+
+<h2>Clients</h2>
+
+<!-- Add Client Button -->
+<p>
+    @Html.ActionLink("Add Client", "Create", "Clients", null, new { @class = "btn btn-success" })
+</p>
+
+<!-- Filter Form -->
+<form method="get" class="form-inline" style="margin-bottom:20px;">
+    <input type="text" name="nameFilter"
+           value="@Request["nameFilter"]"
+           placeholder="Name" class="form-control" style="margin-right:5px;" />
+
+    @* Pass selected type as string to partial *@
+    @Html.Partial("_ClientTypeDropdown", (Request["typeFilter"] ?? "") as string)
+
+    <button type="submit" class="btn btn-primary" style="margin-left:5px;">Filter</button>
+</form>
+
+<!-- Clients Table -->
+<table class="table table-striped table-bordered">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Type</th>
+            <th>BirthDate</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var client in Model)
+        {
+            <tr>
+                <td>@client.ID</td>
+                <td>@client.Name</td>
+                <td>@client.Type.ToString()</td>
+                <td>
+                    @(client.Type == vanrise_internship.Models.CEEnum.Individual
+                        ? client.BirthDate?.ToString("yyyy-MM-dd")
+                        : "")
+                </td>
+                <td>
+                    @Html.ActionLink("Edit", "Edit", "Clients", new { id = client.ID }, new { @class = "btn btn-warning btn-sm", style = "margin-right:5px;" })
+                    @Html.ActionLink("Reserve", "Reserve", "Clients", new { id = client.ID }, new { @class = "btn btn-success btn-sm", style = "margin-right:5px;" })
+                    @Html.ActionLink("Unreserve", "Unreserve", "Clients", new { clientId = client.ID }, new { @class = "btn btn-danger btn-sm" })
+                </td>
+
+            </tr>
+        }
+    </tbody>
+</table>
+
