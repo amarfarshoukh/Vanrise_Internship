@@ -3,6 +3,7 @@ using System.Linq;
 using System.Web.Mvc;
 using vanrise_internship.Models;
 using vanrise_internship.Models.ViewModels;
+using System.Data.Entity;
 
 namespace vanrise_internship.Controllers
 {
@@ -10,53 +11,78 @@ namespace vanrise_internship.Controllers
     {
         private readonly ApplicationDbContext _context = new ApplicationDbContext();
 
-        // GET: Clients
+        // ===========================
+        // INDEX (Filter + List)
+        // ===========================
         public ActionResult Index(string nameFilter, CEEnum? typeFilter)
         {
-            var clients = _context.Clients.AsQueryable();
-
-            if (!string.IsNullOrEmpty(nameFilter))
-                clients = clients.Where(c => c.Name.Contains(nameFilter));
-
-            if (typeFilter.HasValue)
-                clients = clients.Where(c => c.Type == typeFilter.Value);
-
-            var model = clients.Select(c => new ClientViewModel
+            try
             {
-                ID = c.ID,
-                Name = c.Name,
-                Type = c.Type,
-                BirthDate = c.BirthDate
-            }).ToList();
+                var clients = _context.Clients.AsQueryable();
 
-            return View(model);
+                if (!string.IsNullOrEmpty(nameFilter))
+                    clients = clients.Where(c => c.Name.Contains(nameFilter));
+
+                if (typeFilter.HasValue)
+                    clients = clients.Where(c => c.Type == typeFilter.Value);
+
+                var model = clients.Select(c => new ClientViewModel
+                {
+                    ID = c.ID,
+                    Name = c.Name,
+                    Type = c.Type,
+                    BirthDate = c.BirthDate
+                }).ToList();
+
+                return View(model);
+            }
+            catch (Exception ex)
+            {
+                TempData["Error"] = "Failed to load clients: " + ex.Message;
+                return View(Enumerable.Empty<ClientViewModel>());
+            }
         }
 
-        // -----------------------------
+        // ===========================
         // CREATE CLIENT
-        // -----------------------------
+        // ===========================
         public ActionResult Create() => View();
 
         [HttpPost]
         [ValidateAntiForgeryToken]
         public ActionResult Create(Client client)
         {
-            if (ModelState.IsValid)
+            try
             {
-                _context.Clients.Add(client);
-                _context.SaveChanges();
-                return RedirectToAction("Index");
+                if (ModelState.IsValid)
+                {
+                    _context.Clients.Add(client);
+                    _context.SaveChanges();
+                    TempData["Success"] = "Client added successfully!";
+                    return RedirectToAction("Index");
+                }
+
+                TempData["Error"] = "Failed to add client. Please check all required fields.";
             }
+            catch (Exception ex)
+            {
+                TempData["Error"] = "Error while adding client: " + ex.Message;
+            }
+
             return View(client);
         }
 
-        // -----------------------------
+        // ===========================
         // EDIT CLIENT
-        // -----------------------------
+        // ===========================
         public ActionResult Edit(int id)
         {
             var client = _context.Clients.Find(id);
-            if (client == null) return HttpNotFound();
+            if (client == null)
+            {
+                TempData["Error"] = "Client not found.";
+                return RedirectToAction("Index");
+            }
             return View(client);
         }
 
@@ -64,37 +90,50 @@ namespace vanrise_internship.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult Edit(Client client)
         {
-            if (ModelState.IsValid)
+            try
             {
-                var dbClient = _context.Clients.Find(client.ID);
-                if (dbClient == null) return HttpNotFound();
+                if (ModelState.IsValid)
+                {
+                    var dbClient = _context.Clients.Find(client.ID);
+                    if (dbClient == null)
+                    {
+                        TempData["Error"] = "Client not found.";
+                        return RedirectToAction("Index");
+                    }
 
-                dbClient.Name = client.Name;
-                dbClient.Type = client.Type;
-                dbClient.BirthDate = client.Type == CEEnum.Individual ? client.BirthDate : null;
+                    dbClient.Name = client.Name;
+                    dbClient.Type = client.Type;
+                    dbClient.BirthDate = client.Type == CEEnum.Individual ? client.BirthDate : null;
 
-                _context.SaveChanges();
-                return RedirectToAction("Index");
+                    _context.SaveChanges();
+                    TempData["Success"] = "Client updated successfully!";
+                    return RedirectToAction("Index");
+                }
+
+                TempData["Error"] = "Validation failed. Please correct all errors.";
             }
+            catch (Exception ex)
+            {
+                TempData["Error"] = "Error while updating client: " + ex.Message;
+            }
+
             return View(client);
         }
 
-        // -----------------------------
+        // ===========================
         // RESERVE PHONE NUMBER
-        // -----------------------------
-        // GET: Reserve
+        // ===========================
         public ActionResult Reserve(int id)
         {
             var client = _context.Clients.Find(id);
-            if (client == null) return HttpNotFound();
+            if (client == null)
+            {
+                TempData["Error"] = "Client not found.";
+                return RedirectToAction("Index");
+            }
 
-            // Use Select projection to avoid EF trying to map ClientID in PhoneReservation
             var phoneNumbers = _context.PhoneNumbers
-                .Select(p => new
-                {
-                    p.ID,
-                    p.Number
-                })
+                .Select(p => new { p.ID, p.Number })
                 .ToList();
 
             ViewBag.PhoneNumbers = new SelectList(phoneNumbers, "ID", "Number");
@@ -103,37 +142,51 @@ namespace vanrise_internship.Controllers
             return View();
         }
 
-
         [HttpPost]
         [ValidateAntiForgeryToken]
         public ActionResult Reserve(PhoneReservation reservation)
         {
-            if (ModelState.IsValid)
+            try
             {
-                reservation.BED = DateTime.Now;
-                reservation.EED = null;
+                if (ModelState.IsValid)
+                {
+                    reservation.BED = DateTime.Now;
+                    reservation.EED = null;
 
-                _context.PhoneReservations.Add(reservation);
-                _context.SaveChanges();
+                    _context.PhoneReservations.Add(reservation);
+                    _context.SaveChanges();
 
-                return RedirectToAction("Index");
+                    TempData["Success"] = "Phone number reserved successfully!";
+                    return RedirectToAction("Index");
+                }
+
+                TempData["Error"] = "Failed to reserve phone. Please check all fields.";
+            }
+            catch (Exception ex)
+            {
+                TempData["Error"] = "Error while reserving phone: " + ex.Message;
             }
 
-            ViewBag.PhoneNumbers = _context.PhoneNumbers.ToList();
+            var phoneNumbers = _context.PhoneNumbers
+                .Select(p => new { p.ID, p.Number })
+                .ToList();
+
+            ViewBag.PhoneNumbers = new SelectList(phoneNumbers, "ID", "Number");
             return View(reservation);
         }
 
-        // -----------------------------
+        // ===========================
         // UNRESERVE PHONE NUMBER
-        // -----------------------------
-        // GET: Display reservations
-        // GET: Unreserve
+        // ===========================
         public ActionResult Unreserve(int clientId)
         {
             var client = _context.Clients.Find(clientId);
-            if (client == null) return HttpNotFound();
+            if (client == null)
+            {
+                TempData["Error"] = "Client not found.";
+                return RedirectToAction("Index");
+            }
 
-            // Get all active reservations for this client
             var activeReservations = _context.PhoneReservations
                 .Where(r => r.ClientID == clientId && r.EED == null)
                 .Select(r => new
@@ -149,22 +202,33 @@ namespace vanrise_internship.Controllers
             return View();
         }
 
-
-        // POST: end reservation
         [HttpPost]
         [ValidateAntiForgeryToken]
         public ActionResult Unreserve(int clientId, int phoneNumberId)
         {
-            var reservation = _context.PhoneReservations
-                .FirstOrDefault(r => r.ClientID == clientId && r.PhoneNumberID == phoneNumberId && r.EED == null);
-
-            if (reservation != null)
+            try
             {
-                reservation.EED = DateTime.Now;
-                _context.SaveChanges();
+                var reservation = _context.PhoneReservations
+                    .FirstOrDefault(r => r.ClientID == clientId && r.PhoneNumberID == phoneNumberId && r.EED == null);
+
+                if (reservation != null)
+                {
+                    reservation.EED = DateTime.Now;
+                    _context.SaveChanges();
+                    TempData["Success"] = "Phone number unreserved successfully!";
+                }
+                else
+                {
+                    TempData["Error"] = "No active reservation found for this phone number.";
+                }
+            }
+            catch (Exception ex)
+            {
+                TempData["Error"] = "Error while unreserving phone: " + ex.Message;
             }
 
             return RedirectToAction("Index");
         }
     }
 }
+
