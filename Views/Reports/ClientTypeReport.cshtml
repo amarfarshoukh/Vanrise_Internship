@@ -1,0 +1,25 @@
+@model IEnumerable<vanrise_internship.Models.ViewModels.ClientTypeReportViewModel>
+
+@{
+    ViewBag.Title = "Client Type Report";
+}
+
+<h2>Client Type Report</h2>
+
+<table class="table table-striped table-bordered">
+    <thead>
+        <tr>
+            <th>Client Type</th>
+            <th>Number of Clients</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var row in Model)
+        {
+            <tr>
+                <td>@row.ClientType</td>
+                <td>@row.NumberOfClients</td>
+            </tr>
+        }
+    </tbody>
+</table>

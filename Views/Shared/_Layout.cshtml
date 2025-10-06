@@ -2,55 +2,88 @@
 <html>
 <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>@ViewBag.Title - My ASP.NET Application</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
+
+    <!-- Site styles -->
     @Styles.Render("~/Content/css")
     @Scripts.Render("~/bundles/modernizr")
 </head>
+
 <body>
-    <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-dark bg-dark">
+    <!-- 🌐 Navbar -->
+    <nav class="navbar navbar-expand-sm navbar-dark bg-dark mb-4">
         <div class="container">
             @Html.ActionLink("Application name", "Index", "Home", new { area = "" }, new { @class = "navbar-brand" })
 
-            <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" title="Toggle navigation" aria-controls="navbarSupportedContent"
-                    aria-expanded="false" aria-label="Toggle navigation">
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent"
+                    aria-controls="navbarContent" aria-expanded="false" aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>
             </button>
 
-            <div class="collapse navbar-collapse d-sm-inline-flex justify-content-between">
-                <ul class="navbar-nav flex-grow-1">
-                    <li>@Html.ActionLink("Home", "Index", "Home", new { area = "" }, new { @class = "nav-link" })</li>
-                    <li>@Html.ActionLink("API", "Index", "Help", new { area = "" }, new { @class = "nav-link" })</li>
-                    <li>@Html.ActionLink("Clients", "Index", "Clients", new { area = "" }, new { @class = "nav-link" })</li>
-                    <li>@Html.ActionLink("Phone Numbers", "Index", "PhoneNumbers", new { area = "" }, new { @class = "nav-link" })</li>
-                    <li>@Html.ActionLink("Phone Reservations", "Index", "PhoneReservations", new { area = "" }, new { @class = "nav-link" })</li>
-                    <li>@Html.ActionLink("Device Management Report", "DeviceManagementReport", "Reports", new { area = "" }, new { @class = "nav-link" })</li>
-                    <li>@Html.ActionLink("Phone Numbers Report", "PhoneNumbersReport", "Reports", new { area = "" }, new { @class = "nav-link" })</li>
+            <div class="collapse navbar-collapse" id="navbarContent">
+                <ul class="navbar-nav me-auto mb-2 mb-sm-0">
+                    <li class="nav-item">@Html.ActionLink("Home", "Index", "Home", null, new { @class = "nav-link" })</li>
+                    <li class="nav-item">@Html.ActionLink("Clients", "Index", "Clients", null, new { @class = "nav-link" })</li>
+                    <li class="nav-item">@Html.ActionLink("Phone Numbers", "Index", "PhoneNumbers", null, new { @class = "nav-link" })</li>
+                    <li class="nav-item">@Html.ActionLink("Phone Reservations", "Index", "PhoneReservations", null, new { @class = "nav-link" })</li>
+                    <li class="nav-item"> @Html.ActionLink("Client Type Report", "ClientTypeReport", "Reports", null, new { @class = "nav-link" })</li>
+                    <li class="nav-item">@Html.ActionLink("Phone Numbers Report", "PhoneNumbersReport", "Reports", new { area = "" }, new { @class = "nav-link" })</li>
                 </ul>
+
+                <!-- ✅ Add logout button here -->
+                <form action="@Url.Action("Logout", "Account")" method="post" class="d-flex">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-outline-light">
+                        <i class="bi bi-box-arrow-right"></i> Logout
+                    </button>
+                </form>
             </div>
         </div>
     </nav>
 
 
-    <div class="container body-content">
-        @RenderBody()
+    <!-- 🧱 Page content -->
+    <div class="container body-content pb-5">
+
+        <!-- ✅ Flash messages (only once in the layout) -->
         @if (TempData["Success"] != null)
         {
-            <div class="alert alert-success text-center">@TempData["Success"]</div>
-        }
-        @if (TempData["Error"] != null)
-        {
-            <div class="alert alert-danger text-center">@TempData["Error"]</div>
+            <div class="alert alert-success alert-dismissible fade show text-center" role="alert">
+                <i class="bi bi-check-circle-fill me-2"></i>@TempData["Success"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
         }
 
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show text-center" role="alert">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i>@TempData["Error"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+
+        <!-- Render page -->
+        @RenderBody()
+
         <hr />
-        <footer>
+        <footer class="text-center text-muted mt-4">
             <p>&copy; @DateTime.Now.Year - My ASP.NET Application</p>
         </footer>
     </div>
 
-    @Scripts.Render("~/bundles/jquery")
-    @Scripts.Render("~/bundles/bootstrap")
-    @RenderSection("scripts", required: false)
+    <!-- ✅ jQuery (load FIRST) -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+    <!-- ✅ Bootstrap 5 Bundle (includes Popper) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- ✅ Render per-page scripts -->
+    @RenderSection("Scripts", required: false)
+
+
 </body>
 </html>

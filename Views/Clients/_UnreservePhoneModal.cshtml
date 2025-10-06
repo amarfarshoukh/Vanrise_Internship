@@ -1,0 +1,39 @@
+@model vanrise_internship.Models.ViewModels.UnreserveViewModel
+
+<div class="modal fade" id="unreserveModal@(Model.ClientID)" tabindex="-1"
+     aria-labelledby="unreserveModalLabel@(Model.ClientID)" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            @using (Html.BeginForm("Unreserve", "Clients", FormMethod.Post, new { id = "unreserveForm" + Model.ClientID }))
+            {
+                @Html.AntiForgeryToken()
+                @Html.Hidden("clientId", Model.ClientID)
+
+                <div class="modal-header bg-secondary text-white">
+                    <h5 class="modal-title" id="unreserveModalLabel@(Model.ClientID)">
+                        <i class="bi bi-phone-x"></i> Unreserve Phone
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label" for="activeSelect@(Model.ClientID)">Active Phone</label>
+                        @Html.DropDownList(
+                          "phoneNumberId",
+                          Model.ActivePhones ?? Enumerable.Empty<SelectListItem>(),
+                          "Select...",
+                          new { @class = "form-select", required = "required", id = "activeSelect" + Model.ClientID })
+                        <div class="invalid-feedback">Select a phone to unreserve.</div>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-secondary"><i class="bi bi-check-circle"></i> Unreserve</button>
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+

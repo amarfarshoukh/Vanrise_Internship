@@ -5,9 +5,8 @@ using System.Web;
 
 namespace vanrise_internship.Models.ViewModels
 {
-    public class DeviceManagementReportViewModel
+    public class ClientTypeReportViewModel
     {
-        public string Device { get; set; }
         public string ClientType { get; set; }
         public int NumberOfClients { get; set; }
     }

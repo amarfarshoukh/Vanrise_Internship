@@ -1,0 +1,37 @@
+﻿@model vanrise_internship.Models.ViewModels.ClientViewModel
+
+<div class="modal fade" id="deleteClientModal@Model.ID" tabindex="-1"
+     aria-labelledby="deleteClientModalLabel@Model.ID" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            @using (Html.BeginForm("Delete", "Clients", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+                @Html.Hidden("clientId", Model.ID)
+
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title" id="deleteClientModalLabel@Model.ID">
+                        Confirm Delete
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"
+                            aria-label="Close"></button>
+                </div>
+
+                <div class="modal-body">
+                    <p>
+                        Are you sure you want to delete
+                        <strong>@Model.Name</strong>?
+                    </p>
+                    <p class="text-muted mb-0">This action cannot be undone.</p>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary"
+                            data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-danger">Yes, Delete</button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+

@@ -8,13 +8,11 @@ namespace vanrise_internship.Models.ViewModels
 {
     public class LoginViewModel
     {
-        [Required]
-        [Display(Name = "Username")]
+        [Required(ErrorMessage = "Username is required.")]
         public string Username { get; set; }
 
-        [Required]
-        [DataType(DataType.Password)]
-        [Display(Name = "Password")]
+        [Required(ErrorMessage = "Password is required.")]
+        [MinLength(9, ErrorMessage = "Password must be at least 9 characters long.")]
         public string Password { get; set; }
     }
 }

@@ -1,12 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Web;
+﻿using System.Linq;
 using System.Web.Mvc;
 using vanrise_internship.Models;
 using vanrise_internship.Models.ViewModels;
-using static System.Collections.Specialized.BitVector32;
-using vanrise_internship.Helpers;
+using vanrise_internship.Helpers; // Assuming PasswordHelper is here
 
 namespace vanrise_internship.Controllers
 {
@@ -25,26 +21,47 @@ namespace vanrise_internship.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult Login(LoginViewModel model)
         {
-            if (!ModelState.IsValid) return View(model);
-
-            var hashed = PasswordHelper.HashPassword(model.Password);
-
-            var user = db.Users.FirstOrDefault(u => u.Username == model.Username && u.PasswordHash == hashed);
-            if (user != null)
+            // 1️⃣ Check empty fields
+            if (string.IsNullOrWhiteSpace(model.Username) || string.IsNullOrWhiteSpace(model.Password))
             {
-                Session["UserId"] = user.Id;
-                Session["Username"] = user.Username;
-                return RedirectToAction("Index", "Home");
+                ModelState.AddModelError("", "Please enter both username and password.");
+                return View(model);
             }
 
-            ModelState.AddModelError("", "Invalid username or password.");
-            return View(model);
+            // 2️⃣ Check password length
+            if (model.Password.Length < 9)
+            {
+                ModelState.AddModelError("Password", "Password must be at least 9 characters long.");
+                return View(model);
+            }
+
+            // 3️⃣ Hash password and verify user
+            var hashed = PasswordHelper.HashPassword(model.Password);
+            var user = db.Users.FirstOrDefault(u => u.Username == model.Username && u.PasswordHash == hashed);
+
+            // 4️⃣ Invalid credentials → show message under password field
+            if (user == null)
+            {
+                ViewBag.LoginError = "Username or password is wrong.";
+                return View(model);
+            }
+
+            // 5️⃣ Success → save session and redirect
+            Session["UserId"] = user.Id;
+            Session["Username"] = user.Username;
+
+            return RedirectToAction("Index", "Clients");
         }
 
+        // Logout action
         public ActionResult Logout()
         {
             Session.Clear();
             return RedirectToAction("Login");
         }
+
     }
 }
+
+
+

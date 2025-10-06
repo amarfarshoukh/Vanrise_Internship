@@ -1,4 +1,4 @@
-@model vanrise_internship.Models.ViewModels.LoginViewModel
+﻿@model vanrise_internship.Models.ViewModels.LoginViewModel
 
 @{
     ViewBag.Title = "Login";
@@ -13,13 +13,21 @@
     <div class="form-group">
         @Html.LabelFor(m => m.Username)
         @Html.TextBoxFor(m => m.Username, new { @class = "form-control" })
-        @Html.ValidationMessageFor(m => m.Username)
+        @Html.ValidationMessageFor(m => m.Username, "", new { @class = "text-danger" })
     </div>
 
     <div class="form-group">
         @Html.LabelFor(m => m.Password)
         @Html.PasswordFor(m => m.Password, new { @class = "form-control" })
-        @Html.ValidationMessageFor(m => m.Password)
+
+        @* ✅ Display field-level + login error below password *@
+        @Html.ValidationMessageFor(m => m.Password, "", new { @class = "text-danger" })
+
+        @* ✅ Add this placeholder for the login error *@
+        @if (ViewBag.LoginError != null)
+        {
+            <span class="text-danger">@ViewBag.LoginError</span>
+        }
     </div>
 
     <button type="submit" class="btn btn-primary">Login</button>

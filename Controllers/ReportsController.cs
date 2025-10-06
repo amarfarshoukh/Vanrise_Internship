@@ -11,57 +11,24 @@ namespace vanrise_internship.Controllers
         private ApplicationDbContext db = new ApplicationDbContext();
 
         // ------------------------------------------------------
-        // 1️⃣ DEVICE MANAGEMENT REPORT
+        // Client type REPORT
         // ------------------------------------------------------
-        public ActionResult DeviceManagementReport(string deviceFilter)
+        public ActionResult ClientTypeReport()
         {
-            try
+            using (var db = new ApplicationDbContext())
             {
-                // ✅ Load device list for dropdown
-                var devices = db.PhoneNumbers.Select(p => p.Device).Distinct().ToList();
-                ViewBag.Devices = new SelectList(devices);
-
-                // ✅ Validation: if user entered a filter that doesn’t exist
-                if (!string.IsNullOrEmpty(deviceFilter) && !devices.Contains(deviceFilter))
-                {
-                    ViewBag.ErrorMessage = $"Device '{deviceFilter}' not found.";
-                    return View("Error");
-                }
-
-                // ✅ Main query
-                var query = from pr in db.PhoneReservations
-                            join pn in db.PhoneNumbers on pr.PhoneNumberID equals pn.ID
-                            join c in db.Clients on pr.ClientID equals c.ID
-                            select new { pn.Device, c.Type, c.ID };
-
-                // ✅ Filter by device if provided
-                if (!string.IsNullOrEmpty(deviceFilter))
-                    query = query.Where(x => x.Device == deviceFilter);
-
-                // ✅ Group and project
-                var report = query
-                    .GroupBy(x => new { x.Device, x.Type })
-                    .Select(g => new DeviceManagementReportViewModel
+                var data = new[] { CEEnum.Individual, CEEnum.Organization }
+                    .Select(t => new ClientTypeReportViewModel
                     {
-                        Device = g.Key.Device,
-                        ClientType = g.Key.Type.ToString(),
-                        NumberOfClients = g.Select(x => x.ID).Distinct().Count()
+                        ClientType = t.ToString(),
+                        NumberOfClients = db.Clients.Count(c => c.Type == t)
                     })
                     .ToList();
 
-                // ✅ Handle empty result
-                if (!report.Any())
-                    ViewBag.InfoMessage = "No data available for the selected filters.";
-
-                ViewBag.SuccessMessage = "Device Management Report generated successfully.";
-                return View(report);
-            }
-            catch (Exception ex)
-            {
-                ViewBag.ErrorMessage = "An error occurred while generating the Device Management Report: " + ex.Message;
-                return View("Error");
+                return View(data);
             }
         }
+
 
         // ------------------------------------------------------
         // 2️⃣ PHONE NUMBERS REPORT

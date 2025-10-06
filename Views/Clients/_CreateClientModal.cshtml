@@ -1,0 +1,114 @@
+﻿@model vanrise_internship.Models.Client
+@using vanrise_internship.Models
+
+<div class="modal fade" id="createClientModal" tabindex="-1" aria-labelledby="createClientModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            @using (Html.BeginForm("Create", "Clients", FormMethod.Post, new { @id = "createClientForm", @class = "needs-validation", novalidate = "novalidate" }))
+            {
+                @Html.AntiForgeryToken()
+
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title" id="createClientModalLabel">
+                        <i class="bi bi-person-plus"></i> Add New Client
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+
+                <div class="modal-body">
+                    <!-- Name -->
+                    <div class="mb-3">
+                        @Html.LabelFor(m => m.Name, new { @class = "form-label" })
+                        @Html.TextBoxFor(m => m.Name, new { @class = "form-control", placeholder = "Enter client name", required = "required" })
+                        <div class="invalid-feedback">Please enter a name.</div>
+                    </div>
+
+                    <!-- Type -->
+                    <div class="mb-3">
+                        @Html.LabelFor(m => m.Type, new { @class = "form-label" })
+                        @Html.EnumDropDownListFor(m => m.Type, new { @class = "form-select", id = "clientTypeSelect" })
+                    </div>
+
+                    <!-- Birth Date (only for Individual) -->
+                    <div class="mb-3" id="birthDateContainer" style="display:none;">
+                        @Html.LabelFor(m => m.BirthDate, new { @class = "form-label" })
+                        @Html.TextBoxFor(m => m.BirthDate, "{0:yyyy-MM-dd}", new
+                        {
+                            @class = "form-control",
+                            type = "date",
+                            id = "birthDateInput"
+                        })
+                        <div class="invalid-feedback" id="birthDateError"></div>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-success">
+                        <i class="bi bi-check-circle"></i> Save
+                    </button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        Cancel
+                    </button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const typeSelect = document.getElementById("clientTypeSelect");
+        const birthDiv = document.getElementById("birthDateContainer");
+        const birthInput = document.getElementById("birthDateInput");
+        const form = document.getElementById("createClientForm");
+        const birthError = document.getElementById("birthDateError");
+        const modal = document.getElementById("createClientModal");
+
+        function toggleBirth() {
+            if (typeSelect.value === "1") {
+                birthDiv.style.display = "block";
+            } else {
+                birthDiv.style.display = "none";
+                birthInput.value = "";
+            }
+        }
+
+        typeSelect.addEventListener("change", toggleBirth);
+        modal.addEventListener("shown.bs.modal", toggleBirth);
+        toggleBirth();
+
+        form.addEventListener("submit", function (event) {
+            let isValid = true;
+            birthError.textContent = "";
+
+            if (typeSelect.value === "1") {
+                const birthVal = birthInput.value;
+                if (!birthVal) {
+                    birthError.textContent = "Please select a birth date.";
+                    isValid = false;
+                } else {
+                    const birthDate = new Date(birthVal);
+                    const today = new Date();
+                    const age = today.getFullYear() - birthDate.getFullYear();
+                    const monthDiff = today.getMonth() - birthDate.getMonth();
+                    const dayDiff = today.getDate() - birthDate.getDate();
+                    const isUnder18 = age < 18 || (age === 18 && (monthDiff < 0 || (monthDiff === 0 && dayDiff < 0)));
+                    if (isUnder18) {
+                        birthError.textContent = "The age accepted is >18, this client is <18.";
+                        isValid = false;
+                    }
+                }
+
+                if (!isValid) birthInput.classList.add("is-invalid");
+                else birthInput.classList.remove("is-invalid");
+            }
+
+            if (!form.checkValidity() || !isValid) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            form.classList.add('was-validated');
+        });
+    });
+</script>
+

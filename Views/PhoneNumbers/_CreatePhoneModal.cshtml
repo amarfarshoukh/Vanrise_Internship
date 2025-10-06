@@ -1,0 +1,48 @@
+@model vanrise_internship.Models.PhoneNumber
+
+<div class="modal fade" id="createPhoneModal" tabindex="-1" aria-labelledby="createPhoneModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            @using (Html.BeginForm("Create", "PhoneNumbers", FormMethod.Post, new { @class = "needs-validation", novalidate = "novalidate" }))
+            {
+                @Html.AntiForgeryToken()
+
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title" id="createPhoneModalLabel">
+                        <i class="bi bi-plus-circle"></i> Add Phone Number
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+
+                <div class="modal-body">
+                    <div class="mb-3">
+                        @Html.LabelFor(m => m.Number, new { @class = "form-label" })
+                        @Html.TextBoxFor(m => m.Number, new { @class = "form-control", placeholder = "Enter phone number", required = "required" })
+                        <div class="invalid-feedback">Please enter a phone number.</div>
+                    </div>
+
+                    <div class="mb-3">
+                        @Html.LabelFor(m => m.Device, new { @class = "form-label" })
+                        @Html.DropDownListFor(m => m.Device,
+                            new SelectList(new[]
+                            {
+                                new { Text = "iPhone", Value = "iPhone" },
+                                new { Text = "Android", Value = "Android" },
+                                new { Text = "Other", Value = "Other" }
+                            }, "Value", "Text"),
+                            "Select Device",
+                            new { @class = "form-select", required = "required" })
+                        <div class="invalid-feedback">Please select a device.</div>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-success">
+                        <i class="bi bi-check-circle"></i> Add
+                    </button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                </div>
+            }
+        </div>
+    </div>
+</div>

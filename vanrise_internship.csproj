@@ -179,14 +179,19 @@
     <Compile Include="Models\User.cs" />
     <Compile Include="Models\ViewModels\ClientReportViewModel.cs" />
     <Compile Include="Models\ViewModels\ClientViewModel.cs" />
-    <Compile Include="Models\ViewModels\DeviceManagementReportViewModel.cs" />
+    <Compile Include="Models\ViewModels\ClientTypeReportViewModel.cs" />
     <Compile Include="Models\ViewModels\LoginViewModel.cs" />
     <Compile Include="Models\ViewModels\PhoneNumbersReportViewModel.cs" />
     <Compile Include="Models\ViewModels\PhoneNumberViewModel.cs" />
     <Compile Include="Models\ViewModels\PhoneReservationViewModel.cs" />
+    <Compile Include="Models\ViewModels\ReserveViewModel.cs" />
+    <Compile Include="Models\ViewModels\UnreserveViewModel.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Services\DatabaseService.cs" />
     <Compile Include="Services\IDatabaseService.cs" />
+    <None Include="Views\Clients\Delete.cshtml" />
+    <Content Include="Views\PhoneNumbers\_CreatePhoneModal.cshtml" />
+    <Content Include="Views\PhoneNumbers\_EditPhoneModal.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Content Include=".gitignore" />
@@ -259,11 +264,11 @@
     <Content Include="Views\PhoneReservations\Index.cshtml" />
     <Content Include="Views\Shared\_ClientTypeDropdown.cshtml" />
     <Content Include="Views\Shared\_DeviceTypeDropdown.cshtml" />
-    <Content Include="Views\Clients\Create.cshtml" />
-    <Content Include="Views\Clients\Edit.cshtml" />
-    <Content Include="Views\Clients\Reserve.cshtml" />
-    <Content Include="Views\Clients\Unreserve.cshtml" />
-    <Content Include="Views\Reports\DeviceManagementReport.cshtml" />
+    <Content Include="Views\Clients\_CreateClientModal.cshtml" />
+    <Content Include="Views\Clients\_EditClientModal.cshtml" />
+    <Content Include="Views\Clients\_ReservePhoneModal.cshtml" />
+    <Content Include="Views\Clients\_UnreservePhoneModal.cshtml" />
+    <Content Include="Views\Reports\ClientTypeReport.cshtml" />
     <Content Include="Views\Reports\PhoneNumbersReport.cshtml" />
     <Content Include="Views\Account\Login.cshtml" />
   </ItemGroup>
