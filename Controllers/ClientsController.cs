@@ -261,7 +261,7 @@ namespace vanrise_internship.Controllers
             {
                 TempData["Error"] = "Error while unreserving phone: " + ex.Message;
             }
-            return RedirectToAction("PhoneNumbersReport", "Reports");
+            return RedirectToAction("Index");
 
         }
 
@@ -296,8 +296,7 @@ namespace vanrise_internship.Controllers
                 TempData["Error"] = "Error deleting client: " + ex.Message;
             }
 
-            return RedirectToAction("PhoneNumbersReport", "Reports");
-
+            return RedirectToAction("Index");
         }
     }
 }
