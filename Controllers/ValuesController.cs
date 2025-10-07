@@ -4,9 +4,11 @@ using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Web.Http;
+using vanrise_internship.Helpers;
 
 namespace vanrise_internship.Controllers
 {
+    [AuthorizeSession]
     public class ValuesController : ApiController
     {
         // GET api/values

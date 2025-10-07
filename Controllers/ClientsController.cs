@@ -3,11 +3,13 @@ using System.Collections.Generic;
 using System.Data.Entity;
 using System.Linq;
 using System.Web.Mvc;
+using vanrise_internship.Helpers;
 using vanrise_internship.Models;
 using vanrise_internship.Models.ViewModels;
 
 namespace vanrise_internship.Controllers
 {
+    [AuthorizeSession]
     public class ClientsController : Controller
     {
         private readonly ApplicationDbContext _context = new ApplicationDbContext();
@@ -259,7 +261,8 @@ namespace vanrise_internship.Controllers
             {
                 TempData["Error"] = "Error while unreserving phone: " + ex.Message;
             }
-            return RedirectToAction("Index");
+            return RedirectToAction("PhoneNumbersReport", "Reports");
+
         }
 
         // ===========================
@@ -293,7 +296,8 @@ namespace vanrise_internship.Controllers
                 TempData["Error"] = "Error deleting client: " + ex.Message;
             }
 
-            return RedirectToAction("Index");
+            return RedirectToAction("PhoneNumbersReport", "Reports");
+
         }
     }
 }

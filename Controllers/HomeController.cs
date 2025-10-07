@@ -1,10 +1,12 @@
 ﻿using System.Linq;
 using System.Web.Mvc;
+using vanrise_internship.Helpers;
 using vanrise_internship.Models;
 using vanrise_internship.Models.ViewModels;
 
 namespace vanrise_internship.Controllers
 {
+    [AuthorizeSession]
     public class HomeController : Controller
     {
         private readonly ApplicationDbContext _context = new ApplicationDbContext();
@@ -54,6 +56,15 @@ public ActionResult Index()
         return View();
     }
 
+        public ContentResult CheckDb()
+        {
+            using (var db = new vanrise_internship.Models.ApplicationDbContext())
+            {
+                var conn = db.Database.Connection.ConnectionString;
+                var dbName = db.Database.Connection.Database;
+                return Content("Connected to: " + dbName + "\n\nConnection string:\n" + conn);
+            }
+        }
 
-}
+    }
 }

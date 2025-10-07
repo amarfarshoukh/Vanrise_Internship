@@ -1,11 +1,13 @@
 ﻿using System;
 using System.Linq;
 using System.Web.Mvc;
+using vanrise_internship.Helpers;
 using vanrise_internship.Models;
 using vanrise_internship.Models.ViewModels;
 
 namespace vanrise_internship.Controllers
 {
+    [AuthorizeSession]
     public class PhoneNumbersController : Controller
     {
         private readonly ApplicationDbContext _context = new ApplicationDbContext();

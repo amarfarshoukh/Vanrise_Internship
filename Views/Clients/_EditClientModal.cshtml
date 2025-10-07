@@ -53,3 +53,24 @@
         </div>
     </div>
 </div>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const typeSelect = document.getElementById("editTypeSelect@(Model.ID)");
+        const birthDateDiv = document.getElementById("editBirthDateDiv@(Model.ID)");
+
+        if (typeSelect && birthDateDiv) {
+            typeSelect.addEventListener("change", function () {
+                const selectedValue = this.value;
+
+                // CEEnum.Individual is usually "1", but better to match by text
+                const selectedText = this.options[this.selectedIndex].text.toLowerCase();
+
+                if (selectedText.includes("individual")) {
+                    birthDateDiv.style.display = "block";
+                } else {
+                    birthDateDiv.style.display = "none";
+                }
+            });
+        }
+    });
+</script>

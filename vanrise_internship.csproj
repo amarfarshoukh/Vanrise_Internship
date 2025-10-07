@@ -170,6 +170,7 @@
     <Compile Include="Controllers\ReportsController.cs" />
     <Compile Include="Controllers\ValuesController.cs" />
     <Compile Include="Global.asax.cs" />
+    <Compile Include="Helpers\AuthorizeSessionAttribute.cs" />
     <Compile Include="Helpers\PasswordHelper.cs" />
     <Compile Include="Models\ApplicationDbContext.cs" />
     <Compile Include="Models\Client.cs" />
@@ -192,6 +193,7 @@
     <None Include="Views\Clients\Delete.cshtml" />
     <Content Include="Views\PhoneNumbers\_CreatePhoneModal.cshtml" />
     <Content Include="Views\PhoneNumbers\_EditPhoneModal.cshtml" />
+    <Content Include="Views\Shared\_LoginLayout.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Content Include=".gitignore" />

@@ -1,11 +1,13 @@
 ﻿using System;
 using System.Linq;
 using System.Web.Mvc;
+using vanrise_internship.Helpers;
 using vanrise_internship.Models;
 using vanrise_internship.Models.ViewModels;
 
 namespace vanrise_internship.Controllers
 {
+    [AuthorizeSession]
     public class ReportsController : Controller
     {
         private ApplicationDbContext db = new ApplicationDbContext();
@@ -13,21 +15,35 @@ namespace vanrise_internship.Controllers
         // ------------------------------------------------------
         // Client type REPORT
         // ------------------------------------------------------
-        public ActionResult ClientTypeReport()
+        public ActionResult ClientTypeReport(CEEnum? typeFilter)
         {
             using (var db = new ApplicationDbContext())
             {
-                var data = new[] { CEEnum.Individual, CEEnum.Organization }
-                    .Select(t => new ClientTypeReportViewModel
+                var query = db.Clients.AsQueryable();
+
+                // ✅ Apply filter if selected
+                if (typeFilter.HasValue)
+                {
+                    query = query.Where(c => c.Type == typeFilter.Value);
+                }
+
+                // ✅ Prepare the grouped data
+                var data = query
+                    .GroupBy(c => c.Type)
+                    .Select(g => new ClientTypeReportViewModel
                     {
-                        ClientType = t.ToString(),
-                        NumberOfClients = db.Clients.Count(c => c.Type == t)
+                        ClientType = g.Key.ToString(),
+                        NumberOfClients = g.Count()
                     })
                     .ToList();
+
+                // ✅ Pass the selected filter to the View
+                ViewBag.TypeFilter = typeFilter;
 
                 return View(data);
             }
         }
+
 
 
         // ------------------------------------------------------
