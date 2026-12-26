@@ -19,6 +19,11 @@ namespace vanrise_internship
             FilterConfig.RegisterGlobalFilters(GlobalFilters.Filters);
             RouteConfig.RegisterRoutes(RouteTable.Routes);
             BundleConfig.RegisterBundles(BundleTable.Bundles);
+            // Optional local demo account; never commit a password.
+            var demoPassword = Environment.GetEnvironmentVariable("VANRISE_DEMO_PASSWORD");
+            if (string.IsNullOrWhiteSpace(demoPassword) || demoPassword.Length < 9)
+                return;
+
             using (var db = new vanrise_internship.Models.ApplicationDbContext())
             {
                 if (!db.Users.Any(u => u.Username == "admin"))
@@ -26,7 +31,7 @@ namespace vanrise_internship
                     db.Users.Add(new vanrise_internship.Models.User
                     {
                         Username = "admin",
-                        PasswordHash = vanrise_internship.Helpers.PasswordHelper.HashPassword("Admin@123")
+                        PasswordHash = vanrise_internship.Helpers.PasswordHelper.HashPassword(demoPassword)
                     });
                     db.SaveChanges();
                 }

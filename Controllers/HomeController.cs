@@ -56,15 +56,6 @@ public ActionResult Index()
         return View();
     }
 
-        public ContentResult CheckDb()
-        {
-            using (var db = new vanrise_internship.Models.ApplicationDbContext())
-            {
-                var conn = db.Database.Connection.ConnectionString;
-                var dbName = db.Database.Connection.Database;
-                return Content("Connected to: " + dbName + "\n\nConnection string:\n" + conn);
-            }
-        }
 
     }
 }

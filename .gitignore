@@ -1,4 +1,27 @@
-# Visual Studio
+# Visual Studio and build output
 .vs/
 bin/
 obj/
+*.user
+*.suo
+
+# Restorable NuGet packages
+packages/
+
+# Local databases and credentials
+*.mdf
+*.ldf
+*.bak
+*.pfx
+*.pem
+*.key
+*.pubxml.user
+*.publishsettings
+.env
+.env.*
+!.env.example
+
+# Private internship documents (keep separately)
+*.docx
+*.doc
+*.pdf
